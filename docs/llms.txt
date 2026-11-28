@@ -3,6 +3,7 @@
 > rv64ima emulator in machin that boots Linux (native, Node, browser). All of / can be saved in
 > the browser; machines in tabs of one browser can SSH into each other. No internet.
 
+Live demo: https://sosie.intrane.fr/ (source of Linux and BusyBox: /licenses.html).
 The source code is NOT public yet; the public repository holds only these pages. Paths and commands
 below apply to the private source.
 

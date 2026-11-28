@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sosie: live demo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="An rv64ima emulator written in machin that boots Linux. Experimental: tested only in headless Chrome and Node.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sosie: live demo">
+<meta property="og:description" content="An rv64ima emulator written in machin that boots Linux. Experimental: tested only in headless Chrome and Node.">
+<meta property="og:url" content="https://javimosch.github.io/sosie/demo.html">
+<meta property="og:image" content="https://javimosch.github.io/sosie/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html">Overview</a><a href="demo.html" aria-current="page">Live demo</a><a href="storage.html">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+<h1>Live demo</h1>
+<p><a class="btn main" href="https://sosie.intrane.fr/" target="_blank" rel="noopener">Open in a new tab ↗</a></p>
+<iframe class="demo" src="https://sosie.intrane.fr/?embed=1" title="sosie: Linux booting in your browser" loading="lazy" allow="clipboard-write"></iframe>
+<p class="note">The frame is the small version: <strong>nothing is saved and there is no network.</strong> A browser keeps a frame's storage and tab channels apart from the demo's own. Open it in a new tab to keep files and to connect two machines. Experimental, tested only in headless Chrome; pressing Boot downloads about 7 MB.</p>
+<footer>The demo is served from sosie.intrane.fr, with the source of the Linux kernel and BusyBox beside it.</footer>
+</body>
+</html>

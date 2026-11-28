@@ -9,8 +9,10 @@ two tabs of one browser can SSH into each other.
 **Experimental.** Tested only in headless Chrome and Node on Linux x86-64. The guest has no
 internet access. The browser's saved disk is not a backup.
 
-**This repository holds the documentation only: the source code is not public yet,** and no
-demo is published.
+**Try it: https://sosie.intrane.fr/**
+
+**This repository holds the documentation only: the source code is not public yet.** The demo
+offers the source of the Linux kernel and BusyBox it ships.
 
 Read it at **https://javimosch.github.io/sosie/** ([for agents](https://javimosch.github.io/sosie/llms.txt)).
 

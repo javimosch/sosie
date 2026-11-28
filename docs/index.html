@@ -16,17 +16,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html" aria-current="page">Overview</a><a href="storage.html">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html" aria-current="page">Overview</a><a href="demo.html">Live demo</a><a href="storage.html">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
 
 <header class="hero">
 <div>
 <h1>sosie</h1>
 <p class="lead">Linux on a RISC-V machine written in <a href="https://github.com/javimosch/machin">machin</a>. It boots natively, under Node and in a browser.</p>
-<p class="actions"><a class="btn main" href="testing.html">How it is tested</a><a class="btn" href="storage.html">Storage</a><a class="btn" href="network.html">Network and SSH</a></p>
+<p class="actions"><a class="btn main" href="demo.html">Try the live demo</a><a class="btn" href="testing.html">How it is tested</a><a class="btn" href="storage.html">Storage</a><a class="btn" href="network.html">Network and SSH</a></p>
 </div>
 <img src="icon.svg" alt="sosie: a chip showing a shell prompt, with its lookalike behind it" width="176" height="176">
 </header>
-<p class="note"><strong>Experimental.</strong> Only headless Chrome and Node on Linux x86-64 were tested. There is no internet access from the guest. The browser's saved disk is not a backup. <strong>These pages are documentation, not the demo:</strong> they ship no emulator and no Linux binaries. No demo is published.</p>
+<p class="note"><strong>Experimental.</strong> Only headless Chrome and Node on Linux x86-64 were tested. There is no internet access from the guest. The browser's saved disk is not a backup. The <a href="demo.html">live demo</a> runs at <a href="https://sosie.intrane.fr/">sosie.intrane.fr</a>.</p>
 <div class="term">
 <p>first of two machines, after the second ran passwd and dropbear -R (output shortened)</p>
 <pre><code><span class="c">Network: this machine is 10.0.0.1.</span>
@@ -61,9 +61,9 @@
 <p><strong>The source code is not public yet.</strong> Its public repository,
 <a href="https://github.com/javimosch/sosie">javimosch/sosie</a>, holds only these pages (MIT).
 File paths, build steps and test commands in them refer to the private source.</p>
-<p>A published <em>demo</em> would be a further step: it contains the Linux kernel and BusyBox
-(GPL-2.0), whose exact source, configuration and build scripts must be offered with it.
-Dropbear and musl have their own notices.</p>
+<p>The <a href="demo.html">demo</a> contains the Linux kernel and BusyBox (GPL-2.0). Their source, configuration
+and build scripts are <a href="https://sosie.intrane.fr/licenses.html">offered beside it</a>, with the Dropbear,
+musl and xterm.js notices. That page also gives the licence of the emulator the demo ships (MIT).</p>
 <footer>These pages describe what was built and tested on 2026-11-28. Where a page and the code disagree, the code is right; please fix the page.</footer>
 </body>
 </html>
