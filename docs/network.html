@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sosie: network and SSH</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Ping, TCP and SSH between Linux machines in two tabs of one browser. No internet. Experimental.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sosie: network and SSH">
+<meta property="og:description" content="Ping, TCP and SSH between Linux machines in two tabs of one browser. No internet. Experimental.">
+<meta property="og:url" content="https://javimosch.github.io/sosie/network.html">
+<meta property="og:image" content="https://javimosch.github.io/sosie/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html">Overview</a><a href="storage.html">Storage</a><a href="network.html" aria-current="page">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+
+<h1>Network and SSH</h1>
+<p class="note"><strong>Experimental.</strong> No demo is published and the source code is not public yet: file paths below refer to it.</p>
+<p>Machines in tabs of <strong>one browser</strong> share a network. There is no internet and no other
+computer. Any page served from the same origin could listen to or join it.</p>
+<h2>SSH between two tabs</h2>
+<ol>
+<li>Open <code>linux.html?safe=1&amp;net=1</code> in two tabs and press <strong>Boot</strong> in each. Safe mode
+matters: a saved disk opens in only one tab. The page shows each address,
+normally <code>10.0.0.1</code> then <code>10.0.0.2</code>.</li>
+<li>In the first tab, check the link:
+<pre><code>ping -c 3 10.0.0.2</code></pre></li>
+<li>In the second tab, set a password and start the server:
+<pre><code>passwd
+dropbear -R</code></pre></li>
+<li>In the first tab, log in (type <code>y</code> to accept the host key, then the password):
+<pre><code>ssh root@10.0.0.2
+hostname        # sosie2
+exit</code></pre></li>
+<li>Copy a file:
+<pre><code>echo hello > /tmp/f
+scp -S /usr/bin/ssh /tmp/f root@10.0.0.2:/tmp/</code></pre></li>
+</ol>
+<p>As shipped, <strong>no server runs and root is locked</strong>: nothing accepts a login until you run
+<code>passwd</code> and <code>dropbear -R</code>. Check the fingerprint if it matters to you; the automated
+tests accept host keys unchecked (<code>ssh -y</code>).</p>
+<p><code>nc</code> works for raw transfers, but BusyBox's receiver does not exit when the sender closes.
+A terminal in a hidden tab is not redrawn: switch to the tab to see its output.</p>
+<p class="note">A saved disk made before SSH was added keeps its old system, which has no SSH.
+Use safe mode or a new saved disk. It still gets a network address.</p>
+<h2>How it works</h2>
+<div class="scroll"><table>
+<tr><th>Piece</th><th>What it does</th><th>Source</th></tr>
+<tr><td>virtio-net device</td><td>Receive and send queues, frames of 14 to 1514 bytes, no offloads; Linux picks a random MAC</td><td><code>src/virtio.src</code></td></tr>
+<tr><td>Link between tabs</td><td><code>BroadcastChannel</code>, behaving like a hub</td><td><code>web/net-hub.js</code>, <code>web/net-tabs.js</code></td></tr>
+<tr><td>Address</td><td><code>10.0.0.N</code>, held per tab by a Web Lock, passed as <code>sosie.host=N</code></td><td><code>web/net-tabs.js</code>, <code>linux/init</code></td></tr>
+<tr><td>Paced sleep</td><td>A sleeping machine's clock advances only by the time really passed</td><td><code>src/machine.src</code></td></tr>
+<tr><td>SSH</td><td>Dropbear 2026.94, one static rv64ima program on the system disk</td><td><code>linux/build-dropbear.sh</code></td></tr>
+<tr><td>Under Node</td><td>The same device, frames over UDP on 127.0.0.1: <code>--net PORT:PEERPORT</code></td><td><code>wasm/run.mjs</code></td></tr>
+</table></div>
+<p><strong>Why paced sleep:</strong> without a network the emulator jumps its clock to the next timer
+when Linux sleeps. With one, a 3 s wait for a reply ended after 0.04 s. A <em>busy</em>
+machine's clock still counts instructions, so it can drift from its peer.</p>
+<p>The native build has no real network: only <code>--net-echo</code>, which returns each frame, for
+device tests. The build of Dropbear has no syslog, so it has no <code>-E</code> option and logs to
+stderr. A refused login looks to the client like any closed connection: read the server's log
+(<code>dropbear -R 2>>/tmp/ssh.log</code>).</p>
+
+<footer>These pages describe what was built and tested on 2026-11-28. Where a page and the code disagree, the code is right; please fix the page.</footer>
+</body>
+</html>

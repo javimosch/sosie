@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sosie: storage</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Keeping all of / in the browser: how it saves, updates, and what can lose data. Experimental.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sosie: storage">
+<meta property="og:description" content="Keeping all of / in the browser: how it saves, updates, and what can lose data. Experimental.">
+<meta property="og:url" content="https://javimosch.github.io/sosie/storage.html">
+<meta property="og:image" content="https://javimosch.github.io/sosie/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html">Overview</a><a href="storage.html" aria-current="page">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+
+<h1>Storage</h1>
+<p class="note"><strong>Experimental.</strong> No demo is published and the source code is not public yet: file paths below refer to it.</p>
+<h2>Using it</h2>
+<ul>
+<li><strong>Keep changes</strong> (ticked by default): everything you change under <code>/</code> goes to a
+256 MiB disk saved in this browser.</li>
+<li><strong>Save now</strong>: makes Linux write out what it still holds in memory, then saves it. Wait for
+“saved”. It covers what had happened when you pressed it.</li>
+<li><strong>Safe mode</strong>: untick Keep changes, or open <code>linux.html?safe=1</code>. You get the site's
+current system; changes are lost at power off; the saved disk is not opened.</li>
+<li><strong>Delete saved disk</strong>: erases it and every change. The next boot starts fresh.</li>
+</ul>
+<p class="note">The saved disk is a convenience, <strong>not a backup</strong>. There is no export yet. Closing the
+tab and “Power off” are like pulling the plug: press Save now first. A browser may delete
+stored data (Safari can after seven days without a visit), private windows usually forget it,
+and a crash or power cut can lose recent saves.</p>
+<h2>How it works</h2>
+<div class="scroll"><table>
+<tr><th>Piece</th><th>What it does</th><th>Source</th></tr>
+<tr><td>virtio-blk device</td><td>Asynchronous: requests may finish late and in any order; guest-supplied addresses are checked</td><td><code>src/virtio.src</code></td></tr>
+<tr><td>Two layers</td><td>Read-only SquashFS system disk plus ext4 saved disk, joined with overlayfs</td><td><code>linux/init</code>, <code>tools/mkrootfs.py</code></td></tr>
+<tr><td>Block cache</td><td>64 KiB chunks, read on demand; a save commits all unsaved chunks as they are at one instant</td><td><code>web/disk.js</code></td></tr>
+<tr><td>IndexedDB</td><td>One transaction per save; a guest flush completes only after it does</td><td><code>web/disk-idb.js</code></td></tr>
+<tr><td>Save now</td><td>Console SysRq sync (nothing is typed into your program), then 500 ms of disk quiet, then a save</td><td><code>web/disk-save.js</code></td></tr>
+<tr><td>Kept copies</td><td>Each new saved disk stores its own system disk and blank disk (about 3 MiB), all or nothing</td><td><code>web/disk-pin.js</code></td></tr>
+<tr><td>One user at a time</td><td>A Web Lock refuses a second tab on the same saved disk</td><td><code>web/linux-worker.js</code></td></tr>
+</table></div>
+<h2>Updates</h2>
+<p>A saved disk keeps running on the system it was made with, even if the site ships a newer one
+or loses its own. The page says when a newer one exists. <strong>There is no upgrade in place:</strong>
+moving to it means deleting the saved disk. For maintainers: every later kernel and initramfs
+must still boot old system disks (see the top of <code>linux/rootfs-init</code>); only a disk
+update has been tested, not a kernel or initramfs update.</p>
+<h2>Limits you should know</h2>
+<ul>
+<li>Save now's 500 ms wait is a judgement, not a guarantee. The kernel's “Emergency Sync complete”
+does not wait for ext4's journal commit, and no test has shown the wait to be needed.</li>
+<li>Killing the browser and then running <code>e2fsck</code> did <strong>not</strong> catch a deliberately
+non-atomic save. The evidence for safe saving is the one-transaction design, a direct
+failing-transaction test and a cache model test.</li>
+<li>Running out of browser quota is simulated in tests, never real.</li>
+<li>All system-disk chunks are read by the first shell prompt, so loading on demand saves nothing today.</li>
+<li>The system disk is stored uncompressed: with gzip a boot took 113 million guest instructions, uncompressed 67 million (measured before networking and SSH were added).</li>
+</ul>
+
+<footer>These pages describe what was built and tested on 2026-11-28. Where a page and the code disagree, the code is right; please fix the page.</footer>
+</body>
+</html>

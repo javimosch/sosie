@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sosie: overview</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="An rv64ima emulator written in machin that boots Linux. Experimental: tested only in headless Chrome and Node.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sosie: overview">
+<meta property="og:description" content="An rv64ima emulator written in machin that boots Linux. Experimental: tested only in headless Chrome and Node.">
+<meta property="og:url" content="https://javimosch.github.io/sosie/">
+<meta property="og:image" content="https://javimosch.github.io/sosie/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html" aria-current="page">Overview</a><a href="storage.html">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+
+<header class="hero">
+<div>
+<h1>sosie</h1>
+<p class="lead">Linux on a RISC-V machine written in <a href="https://github.com/javimosch/machin">machin</a>. It boots natively, under Node and in a browser.</p>
+<p class="actions"><a class="btn main" href="testing.html">How it is tested</a><a class="btn" href="storage.html">Storage</a><a class="btn" href="network.html">Network and SSH</a></p>
+</div>
+<img src="icon.svg" alt="sosie: a chip showing a shell prompt, with its lookalike behind it" width="176" height="176">
+</header>
+<p class="note"><strong>Experimental.</strong> Only headless Chrome and Node on Linux x86-64 were tested. There is no internet access from the guest. The browser's saved disk is not a backup. <strong>These pages are documentation, not the demo:</strong> they ship no emulator and no Linux binaries. No demo is published.</p>
+<div class="term">
+<p>first of two machines, after the second ran passwd and dropbear -R (output shortened)</p>
+<pre><code><span class="c">Network: this machine is 10.0.0.1.</span>
+<span class="c">Welcome to Linux on sosie.</span>
+~ # ping -c 3 10.0.0.2
+<span class="o">3 packets transmitted, 3 packets received, 0% packet loss</span>
+~ # ssh root@10.0.0.2
+<span class="c">(host key question and password prompt)</span>
+~ # hostname
+<span class="o">sosie2</span></code></pre>
+</div>
+<ul class="grid">
+<li><h3><a href="storage.html">All of / is kept</a></h3>A read-only system disk with your changes on a disk saved in the browser. Safe mode starts the system as shipped.</li>
+<li><h3><a href="storage.html">Updates keep old disks</a></h3>Each saved disk keeps its own copy of its system, so it still opens when the site's disks change (kernel updates are untested). No upgrade in place.</li>
+<li><h3><a href="network.html">SSH between tabs</a></h3>Two machines in one browser ping, copy files and log in to each other. No relay, no other computers.</li>
+</ul>
+<ul class="stats">
+<li><b>rv64ima</b>no F, D or C instructions</li>
+<li><b>6.18.65</b>Linux, with BusyBox 1.38.0</li>
+<li><b>256 MiB</b>saved disk</li>
+<li><b>2.4 MiB</b>system disk, with Dropbear</li>
+</ul>
+<h2>State</h2>
+<div class="scroll"><table>
+<tr><th>Works</th><th>Not built or not tested</th></tr>
+<tr><td>Saved <code>/</code> (256 MiB disk), safe mode, Save now, saved disks that open after a system-disk update</td>
+<td>Export and import, freeing space from deleted files, the 2 GB disk, upgrading a saved disk to a newer system</td></tr>
+<tr><td>Ping, TCP and SSH between tabs of one browser</td><td>Internet access, other computers (no relay), <code>apt</code></td></tr>
+<tr><td>Headless Chrome and Node on Linux x86-64</td><td>Firefox, Safari, phones, long-hidden tabs, speed of disk and network</td></tr>
+</table></div>
+<h2>Source code</h2>
+<p><strong>The source code is not public yet.</strong> Its public repository,
+<a href="https://github.com/javimosch/sosie">javimosch/sosie</a>, holds only these pages (MIT).
+File paths, build steps and test commands in them refer to the private source.</p>
+<p>A published <em>demo</em> would be a further step: it contains the Linux kernel and BusyBox
+(GPL-2.0), whose exact source, configuration and build scripts must be offered with it.
+Dropbear and musl have their own notices.</p>
+<footer>These pages describe what was built and tested on 2026-11-28. Where a page and the code disagree, the code is right; please fix the page.</footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sosie: testing</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="How people and agents test sosie's storage and networking, and what counts as a pass.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sosie: testing">
+<meta property="og:description" content="How people and agents test sosie's storage and networking, and what counts as a pass.">
+<meta property="og:url" content="https://javimosch.github.io/sosie/testing.html">
+<meta property="og:image" content="https://javimosch.github.io/sosie/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><span class="brand"><img src="icon.svg" alt="" width="28" height="28">sosie</span><a href="index.html">Overview</a><a href="storage.html">Storage</a><a href="network.html">Network and SSH</a><a href="testing.html" aria-current="page">Testing</a><a href="llms.txt">llms.txt (for agents)</a></nav>
+
+<h1>Testing, for people and agents</h1>
+<p class="note"><strong>The source code is not public yet.</strong> This page is the testing guide for
+people and agents who have it; the public repository holds only these pages.</p>
+<h2>1. What you need</h2>
+<p>Linux x86-64 with <code>go</code>, <code>zig</code> (0.16 used), <code>cc</code>, <code>python3</code> (3.11 used),
+<code>node</code> (24 used; the Chrome tests need a global <code>WebSocket</code>), <code>git</code>,
+<code>e2fsprogs</code>, <code>squashfs-tools</code>, and <code>google-chrome</code> for browser tests.</p>
+<p>Not in the repository:</p>
+<ul>
+<li><strong>The compiler</strong>, pinned: <code>tools/toolchain.sh /path/to/machin</code> (a clone of
+<code>github.com/javimosch/machin</code>).</li>
+<li><strong>The RISC-V test environment</strong>, needed by the bare-metal tests:
+<pre><code>git clone https://github.com/riscv-software-src/riscv-tests vendor/riscv-tests
+git -C vendor/riscv-tests checkout 1b3f8bd665d79e5985753a558dae4e3718e2edc8</code></pre></li>
+<li><strong>Linux and Dropbear binaries</strong> in <code>build/linux/</code>: <code>Image</code>, <code>initramfs.cpio</code>,
+<code>busybox.stripped</code>, <code>dropbearmulti</code>, <code>LICENSE.dropbear</code>. Build them as in
+<code>linux/README.md</code> with <code>linux/build-kernel.sh</code>, <code>build-busybox.sh</code> and
+<code>build-dropbear.sh</code>. These builds take minutes. Verify checksums after copying files
+between machines.</li>
+</ul>
+<h2>2. Check before you trust a result</h2>
+<pre><code>for t in go zig cc python3 node git mke2fs e2fsck debugfs dumpe2fs mksquashfs google-chrome; do
+  command -v $t >/dev/null || echo "MISSING tool: $t"; done
+for f in vendor/toolchain/machin vendor/riscv-tests/env/p/link.ld build/linux/Image \
+  build/linux/initramfs.cpio build/linux/busybox.stripped build/linux/dropbearmulti build/linux/LICENSE.dropbear; do
+  [ -e $f ] || echo "MISSING file: $f"; done</code></pre>
+<p class="note"><strong>SKIPPED is not a pass.</strong> Without <code>build/linux/</code>, several tests print
+<code>SKIPPED</code> and <strong>exit 0</strong>, and <code>quick.sh</code> can still say it passed. A result counts only
+if the exit status is 0, the success line below is present, <em>and</em> the output has no
+<code>SKIPPED</code>. <code>quick.sh</code> keeps each test's output in <code>build/quick/*.out</code>: search those too.
+The two <code>node tests/linux-*.mjs</code> tests do not skip; without the binaries they fail.</p>
+<h2>3. Build</h2>
+<pre><code>./build.sh wasm     # native and wasm
+./build.sh web      # the same, plus the site in build/web/</code></pre>
+<p>Build output matters: if a build fails, later tests run the previous binaries.</p>
+<h2>4. Quick checks first</h2>
+<pre><code>timeout 30 tests/quick.sh
+grep -l SKIPPED build/quick/*.out     # must print nothing</code></pre>
+<p>Success: <code>quick checks passed: N runs on sosie sosie-ref wasm-mfl wasm-c</code>.</p>
+<h2>5. Feature tests</h2>
+<p>Run <strong>one command at a time</strong> under a limit, as <code>timeout --kill-after=2 28 COMMAND</code>. Each
+fit that on the development machine (about 1 to 25 s); a slower one may need longer, and a
+time-out is “no result”, not a pass or a failure. Run browser and two-machine tests alone.</p>
+<h3>Device, bare metal, native</h3><div class="scroll"><table><tr><th>Command</th><th>Success line contains</th><th>Covers</th></tr><tr><td><code>tests/machine/blk.py</code></td><td><code>disk tests passed</code></td><td>both disk slots, hostile requests</td></tr><tr><td><code>tests/machine/net.py</code></td><td><code>network card tests passed</code></td><td>network card with an echoing host</td></tr></table></div><h3>Browser logic, Node only</h3><div class="scroll"><table><tr><th>Command</th><th>Success line contains</th><th>Covers</th></tr><tr><td><code>node tests/disk-cache.mjs</code></td><td><code>disk cache tests passed</code></td><td>cache against a model</td></tr><tr><td><code>node tests/disk-pin.mjs</code></td><td><code>disk pin tests passed</code></td><td>kept copies and updates</td></tr><tr><td><code>node tests/disk-save.mjs</code></td><td><code>save-now tests passed</code></td><td>Save now, made-up guest and clock</td></tr></table></div><h3>Linux, native and Node</h3><div class="scroll"><table><tr><th>Command</th><th>Success line contains</th><th>Covers</th></tr><tr><td><code>tests/linux/disk.py</code></td><td><code>linux disk tests passed: rw failing crash</code></td><td>ext4: reboot, failing disk, kill</td></tr><tr><td><code>tests/linux/disk.py --wasm</code></td><td><code>linux disk tests passed: rw failing</code></td><td>same through the browser cache</td></tr><tr><td><code>tests/linux/layers.py</code></td><td><code>layer tests passed: keep broken</code></td><td>all of / kept; safe mode; broken disks</td></tr><tr><td><code>tests/linux/layers.py keep --wasm</code></td><td><code>layer tests passed: keep (wasm)</code></td><td></td></tr><tr><td><code>tests/linux/net.py</code></td><td><code>two machines passed</code></td><td>ping, 256 KiB over TCP, real-time waits</td></tr><tr><td><code>python3 -u tests/linux/ssh.py login</code></td><td><code>ssh between two machines passed: login</code></td><td>locked as shipped, refusals, login</td></tr><tr><td><code>python3 -u tests/linux/ssh.py session</code></td><td><code>ssh between two machines passed: session</code></td><td>interactive shell, scp</td></tr></table></div><h3>Headless Chrome (after ./build.sh web)</h3><div class="scroll"><table><tr><th>Command</th><th>Success line contains</th><th>Covers</th></tr><tr><td><code>python3 tests/browser.py chrome --page=linux-selftest.html</code></td><td><code>chrome linux-selftest.html: ok</code></td><td>boot, workload, Ctrl-C</td></tr><tr><td><code>python3 tests/browser.py chrome &quot;--page=disk-selftest.html?kills=2&quot;</code></td><td><code>0 failures</code></td><td>IndexedDB, kills, failed saves</td></tr><tr><td><code>node tests/linux-page.mjs kill</code></td><td><code>ui test passed</code></td><td>browser killed during writes</td></tr><tr><td><code>node tests/linux-page.mjs reload</code></td><td><code>ui test passed</code></td><td>page reloaded during writes</td></tr><tr><td><code>node tests/linux-page.mjs savenow</code></td><td><code>ui test passed</code></td><td>Save now, with a control</td></tr><tr><td><code>node tests/linux-page.mjs layers</code></td><td><code>ui test passed</code></td><td>safe mode, damaged chunk</td></tr><tr><td><code>node tests/linux-page.mjs update</code></td><td><code>ui test passed</code></td><td>a real site update</td></tr><tr><td><code>node tests/linux-tabs.mjs</code></td><td><code>tabs test passed</code></td><td>two tabs: ping, file, SSH</td></tr></table></div>
+<p>Outputs worth knowing: <code>linux-page.mjs</code> prints “0 times” for the parts you did not ask for.
+<code>tests/linux/ssh.py</code> takes <code>login</code> or <code>session</code>, one per run.</p>
+<h3>Not part of the quick route</h3>
+<p><code>tests/run.sh</code> is the full suite and takes many minutes. <code>tests/browser.py</code> without
+<code>--page</code> runs several pages, in Chrome <em>and</em> Firefox: always name both a browser and a page.</p>
+<h2>6. After a failure or a time-out</h2>
+<p>A killed test can leave processes behind. Stop only this checkout's (the brackets stop the
+pattern matching the shell that runs it):</p>
+<pre><code>pkill -f "[u]ser-data-dir=$PWD/build/profile-"
+pkill -f "[w]asm/run.mjs build/sosie-mfl.wasm"</code></pre>
+<p>The second also stops such emulators started from other checkouts. If a
+<code>linux-page.mjs</code> run was interrupted while it had replaced site files, run
+<code>./build.sh web</code> again before testing further.</p>
+<h2>7. Testing by hand</h2>
+<pre><code>./build.sh web
+python3 -m http.server -d build/web --bind 127.0.0.1 8000</code></pre>
+<p>Open <code>http://127.0.0.1:8000/linux.html</code>. Use <code>127.0.0.1</code>, <code>localhost</code> or HTTPS: Web
+Locks and hashing are not available to a page served over plain HTTP from another address.</p>
+<div class="scroll"><table>
+<tr><th>Do</th><th>Expect</th></tr>
+<tr><td>Boot with Keep changes</td><td>“Changes to / are kept on your saved disk”</td></tr>
+<tr><td><code>echo hi > /etc/mine</code>, press Save now, wait for “saved”, reload, Boot, <code>cat /etc/mine</code></td><td><code>hi</code></td></tr>
+<tr><td>Open the same page in a second tab and Boot</td><td>Refused: the saved disk is in use</td></tr>
+<tr><td>Open <code>?safe=1</code>, Boot, <code>cat /etc/mine</code></td><td>No such file; “Changes are NOT being saved”</td></tr>
+<tr><td>Power off, Delete saved disk, Boot, <code>cat /etc/mine</code></td><td>No such file</td></tr>
+<tr><td>The two-tab SSH steps on <a href="network.html">Network and SSH</a></td><td>A shell on <code>sosie2</code></td></tr>
+</table></div>
+<h2>8. Rules for an agent reporting results</h2>
+<ul>
+<li>Say which commands ran and quote each success line. Name what was skipped or not run.</li>
+<li>Do not call the full suite passed when only these ran.</li>
+<li>Do not weaken a check to make it pass. When adding one, break the feature on purpose and see
+the check fail; then restore the code and rebuild.</li>
+<li>Measure speed only on a machine set aside for it; these tests are not benchmarks.</li>
+<li>Do not publish the demo or push the repository without the owner's approval.</li>
+</ul>
+
+<footer>These pages describe what was built and tested on 2026-11-28. Where a page and the code disagree, the code is right; please fix the page.</footer>
+</body>
+</html>
