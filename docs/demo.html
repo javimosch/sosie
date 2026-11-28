@@ -21,6 +21,11 @@
 <p><a class="btn main" href="https://sosie.intrane.fr/" target="_blank" rel="noopener">Open in a new tab ↗</a></p>
 <iframe class="demo" src="https://sosie.intrane.fr/?embed=1" title="sosie: Linux booting in your browser" loading="lazy" allow="clipboard-write"></iframe>
 <p class="note">The frame is the small version: <strong>nothing is saved and there is no network.</strong> A browser keeps a frame's storage and tab channels apart from the demo's own. Open it in a new tab to keep files and to connect two machines. Experimental, tested only in headless Chrome; pressing Boot downloads about 7 MB.</p>
+<h2>Preview: an agent in the machine</h2>
+<figure class="shot">
+<img src="demo-agent.gif" width="720" height="619" loading="lazy" alt="A screen recording: Linux boots in the page, then the fx agent is asked to check the VM, runs commands and answers with a table">
+<figcaption><strong>A preview, not yet in the public demo:</strong> the <a href="https://github.com/vercel-labs/fx">fx</a> agent running inside the machine on a local build, asking <code>glm-5.3-flash</code> at OpenRouter through the page. The model does not run in the machine, which still has no internet access. Recording sped up 3×. Times shown in the terminal are the emulated machine's clock, which runs fast when it is busy. The kernel's build host name is blanked.</figcaption>
+</figure>
 <footer>The demo is served from sosie.intrane.fr, with the source of the Linux kernel and BusyBox beside it.</footer>
 </body>
 </html>

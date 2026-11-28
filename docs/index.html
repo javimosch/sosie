@@ -38,6 +38,10 @@
 ~ # hostname
 <span class="o">sosie2</span></code></pre>
 </div>
+<figure class="shot">
+<img src="demo-agent.gif" width="720" height="619" loading="lazy" alt="A screen recording: Linux boots in the page, then the fx agent is asked to check the VM, runs commands and answers with a table">
+<figcaption><strong>A preview, not yet in the public demo:</strong> the <a href="https://github.com/vercel-labs/fx">fx</a> agent running inside the machine on a local build, asking <code>glm-5.3-flash</code> at OpenRouter through the page. The model does not run in the machine, which still has no internet access. Recording sped up 3×. Times shown in the terminal are the emulated machine's clock, which runs fast when it is busy. The kernel's build host name is blanked.</figcaption>
+</figure>
 <ul class="grid">
 <li><h3><a href="storage.html">All of / is kept</a></h3>A read-only system disk with your changes on a disk saved in the browser. Safe mode starts the system as shipped.</li>
 <li><h3><a href="storage.html">Updates keep old disks</a></h3>Each saved disk keeps its own copy of its system, so it still opens when the site's disks change (kernel updates are untested). No upgrade in place.</li>
