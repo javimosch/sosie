@@ -11,10 +11,10 @@ internet access. The browser's saved disk is not a backup.
 
 **Try it: https://sosie.intrane.fr/**
 
-![The fx agent running inside the machine, recorded on a local build](docs/demo-agent.gif)
+![The fx agent running inside the machine](docs/demo-agent.gif)
 
-*A preview, not yet in the public demo: the fx agent in the machine on a local build, with the
-model at OpenRouter reached through the page. Recording sped up 3×.*
+*The fx agent in the machine (recorded on a local build, sped up 3×). To try it, tick **fx agent**
+in the demo and enter your own OpenRouter key: you pay for its use. Experimental.*
 
 **This repository holds the documentation only: the source code is not public yet.** The demo
 offers the source of the Linux kernel and BusyBox it ships.
