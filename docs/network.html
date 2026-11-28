@@ -29,12 +29,16 @@ matters: a saved disk opens in only one tab. The page shows each address,
 normally <code>10.0.0.1</code> then <code>10.0.0.2</code>.</li>
 <li>In the first tab, check the link:
 <pre><code>ping -c 3 10.0.0.2</code></pre></li>
-<li>In the second tab, set a password and start the server:
-<pre><code>passwd
-dropbear -R</code></pre></li>
-<li>In the first tab, log in (type <code>y</code> to accept the host key, then the password):
+<li>In the <strong>second</strong> tab, set a password. Run this command, then type a password you make up,
+twice. Nothing shows while you type.
+<pre><code>passwd</code></pre></li>
+<li>Still in the second tab, once the <code>~ #</code> prompt is back, start the server. This is a command,
+not part of the password; it may print nothing.
+<pre><code>dropbear -R</code></pre></li>
+<li>In the <strong>first</strong> tab, log in with the address the second tab shows. Answer <code>y</code> to the host
+key question, then type that password:
 <pre><code>ssh root@10.0.0.2
-hostname        # sosie2
+hostname        # then, on the other machine: sosie2
 exit</code></pre></li>
 <li>Copy a file:
 <pre><code>echo hello > /tmp/f
@@ -47,6 +51,9 @@ tests accept host keys unchecked (<code>ssh -y</code>).</p>
 A terminal in a hidden tab is not redrawn: switch to the tab to see its output.</p>
 <p class="note">A saved disk made before SSH was added keeps its old system, which has no SSH.
 Use safe mode or a new saved disk. It still gets a network address.</p>
+<p class="note"><strong><code>Network unreachable</code></strong> means that machine booted without the
+network. Ticking the box while it runs does nothing: power it off and boot again. Every machine taking part
+must show “Network: this machine is 10.0.0.N” on the page.</p>
 <h2>How it works</h2>
 <div class="scroll"><table>
 <tr><th>Piece</th><th>What it does</th><th>Source</th></tr>
